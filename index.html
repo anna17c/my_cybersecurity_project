@@ -1068,13 +1068,32 @@
        
 
 
-  document.querySelectorAll('.trackable-link').forEach(link => {
-    link.addEventListener('click', (e) => {
-      const uid = Math.random().toString(36).substring(2, 10);
-      e.currentTarget.href = `https:///C:/Users/vijaya/Documents/christ/research_proj_demo.html?uid=${uid}`;
-      console.log("Generated UID:", uid); // Optional: Log to console
+  // PASTE THIS NEW TRACKING BLOCK (The LOGGING ENDPOINT is now defined here)
+
+// ------------------- NEW TRACKING LOGIC -------------------
+const LOGGING_ENDPOINT = 'https://4tjzcwxrvd.execute-api.ap-southeast-2.amazonaws.com/log'; 
+const urlParams = new URLSearchParams(window.location.search);
+const uuid = urlParams.get('uid');
+
+if (uuid) {
+    // 1. Send the UUID to your AWS Lambda endpoint
+    fetch(LOGGING_ENDPOINT, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        // Send the UUID in the request body
+        body: JSON.stringify({ uid: uuid })
+    })
+    .then(response => {
+        console.log('Tracking attempt finished with status:', response.status);
+    })
+    .catch(error => {
+        console.error('Network error during tracking:', error);
     });
-  });
+}
+
+// ----------------------------------------------------------
 
         
 
